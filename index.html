@@ -20,7 +20,6 @@
           if (!mesh || !mesh.material || !mesh.material.map) return;
 
           const map = mesh.material.map;
-          // 画像が完全に読み込まれてから分割処理を行う
           if (!map.image || map.image.width === 0) return;
 
           map.repeat.set(1 / this.data.frames, 1);
@@ -76,11 +75,11 @@
       <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
       <a-entity id="target-entity" mindar-image-target="targetIndex: 0">
-        <!-- ★変更点：src: url(./sprite.png) で直接読み込み、真っ黒になるバグを防止 -->
+        <!-- ★2728×512（8コマ＝1コマ341×512、比率1:1.5）に合わせたサイズ設定 -->
         <a-plane
           position="0 0.05 0"
           width="1.5"
-          height="2.15"
+          height="2.25"
           rotation="0 0 0"
           material="src: url(./sprite.png); transparent: true; alphaTest: 0.1; shader: flat;"
           sprite-sheet="frames: 8; fps: 8;"
