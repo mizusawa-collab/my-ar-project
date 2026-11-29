@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WebAR</title>
+    <!-- MindARとA-Frameの読み込み -->
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+    <style>
+      /* スタートボタンのデザイン */
+      #start-overlay {
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+      }
+      #start-button {
+        padding: 15px 30px;
+        font-size: 18px;
+        font-weight: bold;
+        color: white;
+        background-color: #007bff;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- スマホで音を鳴らすためのスタート画面 -->
+    <div id="start-overlay">
+      <button id="start-button">タップしてARを開始</button>
+    </div>
+
+    <!-- ARシーンの設定 -->
+    <a-scene
+      mindar-image="imageTargetSrc: ./targets.mind;"
+      color-space="sRGB"
+      renderer="colorManagement: true, physicallyCorrectLights"
+      vr-mode-ui="enabled: false"
+      device-orientation-permission-ui="enabled: false"
+    >
+      <!-- 素材の読み込み -->
+      <a-assets>
+        <video
+          id="ar-video"
+          src="./animation.mp4"
+          preload="auto"
+          loop="true"
+          muted
+          playsinline
+          webkit-playsinline
+        ></video>
+        <audio id="ar-audio" src="./music.m4a" preload="auto" loop="true"></audio>
+      </a-assets>
+
+      <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+      <!-- マーカーを認識した時の表示設定 -->
+      <a-entity id="target-entity" mindar-image-target="targetIndex: 0">
+        <!-- 映像の表示（widthとheightで縦横比を調整してください） -->
+        <a-video
+          src="#ar-video"
+          position="0 0 0"
+          height="1"
+          width="1"
+          rotation="0 0 0"
+        ></a-video>
+      </a-entity>
+    </a-scene>
+
+    <!-- 動きと音の制御プログラム -->
+    <script>
+      const startButton = document.getElementById("start-button");
+      const startOverlay = document.getElementById("start-overlay");
+      const targetEntity = document.getElementById("target-entity");
+      const arVideo = document.getElementById("ar-video");
+      const arAudio = document.getElementById("ar-audio");
+
+      // スタートボタンを押した時の処理（スマホの音出し制限を解除）
+      startButton.addEventListener("click", () => {
+        startOverlay.style.display = "none";
+        // 一瞬だけ再生してすぐ止めることでスマホに再生許可を出させる
+        arVideo.play();
+        arVideo.pause();
+        arAudio.play();
+        arAudio.pause();
+      });
+
+      // マーカーを見つけた時：映像と音楽を再生
+      targetEntity.addEventListener("targetFound", () => {
+        arVideo.play();
+        arAudio.play();
+      });
+
+      // マーカーを見失った時：映像と音楽を一時停止
+      targetEntity.addEventListener("targetLost", () => {
+        arVideo.pause();
+        arAudio.pause();
+      });
+    </script>
+  </body>
+</html>
