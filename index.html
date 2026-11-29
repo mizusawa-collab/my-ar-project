@@ -6,8 +6,9 @@
     <!-- MindARとA-Frameの読み込み -->
     <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+    <!-- ★追加：GIFアニメーションを透過のまま再生するためのプログラム -->
+    <script src="https://rawgit.com/mayognaise/aframe-gif-shader/master/dist/aframe-gif-shader.min.js"></script>
     <style>
-      /* スタートボタンのデザイン */
       #start-overlay {
         position: fixed;
         top: 0; left: 0; width: 100%; height: 100%;
@@ -45,15 +46,8 @@
     >
       <!-- 素材の読み込み -->
       <a-assets>
-        <video
-          id="ar-video"
-          src="./animation.mp4"
-          preload="auto"
-          loop="true"
-          muted
-          playsinline
-          webkit-playsinline
-        ></video>
+        <!-- ★変更：GIF画像を読み込む -->
+        <img id="ar-gif" src="./animation.gif" />
         <audio id="ar-audio" src="./music.m4a" preload="auto" loop="true"></audio>
       </a-assets>
 
@@ -61,14 +55,14 @@
 
       <!-- マーカーを認識した時の表示設定 -->
       <a-entity id="target-entity" mindar-image-target="targetIndex: 0">
-        <!-- 映像の表示（widthとheightで縦横比を調整してください） -->
-        <a-video
-          src="#ar-video"
+        <!-- ★変更：a-plane に gifシェーダーと transparent:true を指定して透過GIFを表示 -->
+        <a-plane
           position="0 0 0"
           height="1"
           width="1"
           rotation="0 0 0"
-        ></a-video>
+          material="shader: gif; src: #ar-gif; transparent: true; alphaTest: 0.5;"
+        ></a-plane>
       </a-entity>
     </a-scene>
 
@@ -77,28 +71,22 @@
       const startButton = document.getElementById("start-button");
       const startOverlay = document.getElementById("start-overlay");
       const targetEntity = document.getElementById("target-entity");
-      const arVideo = document.getElementById("ar-video");
       const arAudio = document.getElementById("ar-audio");
 
-      // スタートボタンを押した時の処理（スマホの音出し制限を解除）
+      // スタートボタンを押した時の処理
       startButton.addEventListener("click", () => {
         startOverlay.style.display = "none";
-        // 一瞬だけ再生してすぐ止めることでスマホに再生許可を出させる
-        arVideo.play();
-        arVideo.pause();
         arAudio.play();
         arAudio.pause();
       });
 
-      // マーカーを見つけた時：映像と音楽を再生
+      // マーカーを見つけた時：音楽を再生（GIFは自動でループ再生されます）
       targetEntity.addEventListener("targetFound", () => {
-        arVideo.play();
         arAudio.play();
       });
 
-      // マーカーを見失った時：映像と音楽を一時停止
+      // マーカーを見失った時：音楽を一時停止
       targetEntity.addEventListener("targetLost", () => {
-        arVideo.pause();
         arAudio.pause();
       });
     </script>
