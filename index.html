@@ -3,10 +3,8 @@
   <head>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>WebAR</title>
-    <!-- ★変更1：GIFシェーダーが安定して動くA-Frame 1.3.0に変更 -->
     <script src="https://aframe.io/releases/1.3.0/aframe.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
-    <!-- ★変更2：閉鎖されたrawgitではなく、確実に読み込めるjsDelivrに変更 -->
     <script src="https://cdn.jsdelivr.net/gh/mayognaise/aframe-gif-shader@master/dist/aframe-gif-shader.min.js"></script>
     <style>
       #start-overlay {
@@ -31,12 +29,10 @@
     </style>
   </head>
   <body>
-    <!-- スマホで音を鳴らすためのスタート画面 -->
     <div id="start-overlay">
       <button id="start-button">タップしてARを開始</button>
     </div>
 
-    <!-- ARシーンの設定 -->
     <a-scene
       mindar-image="imageTargetSrc: ./targets.mind;"
       color-space="sRGB"
@@ -44,7 +40,6 @@
       vr-mode-ui="enabled: false"
       device-orientation-permission-ui="enabled: false"
     >
-      <!-- 素材の読み込み -->
       <a-assets>
         <img id="ar-gif" src="./animation.gif" />
         <audio id="ar-audio" src="./music.m4a" preload="auto" loop="true"></audio>
@@ -52,12 +47,12 @@
 
       <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
-      <!-- マーカーを認識した時の表示設定 -->
       <a-entity id="target-entity" mindar-image-target="targetIndex: 0">
-        <!-- ★変更3：透過GIFが真っ黒にならないよう設定を最適化 -->
+        <!-- ★変更：width="1" のまま、heightを "1.45" にして後ろの画像とサイズを合わせる -->
+        <!-- 位置を上下に微調整したい場合は position="0 0.05 0"（真ん中の数字）を変えます -->
         <a-plane
           position="0 0 0"
-          height="1"
+          height="1.45"
           width="1"
           rotation="0 0 0"
           material="shader: gif; src: #ar-gif; transparent: true; alphaTest: 0.1;"
@@ -65,7 +60,6 @@
       </a-entity>
     </a-scene>
 
-    <!-- 動きと音の制御プログラム -->
     <script>
       const startButton = document.getElementById("start-button");
       const startOverlay = document.getElementById("start-overlay");
