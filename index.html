@@ -9,7 +9,7 @@
       AFRAME.registerComponent("sprite-sheet", {
         schema: {
           frames: { type: "number", default: 8 },
-          fps: { type: "number", default: 8 }
+          fps: { type: "number", default: 5 }
         },
         init: function () {
           this.currentFrame = 0;
@@ -75,14 +75,15 @@
       <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
       <a-entity id="target-entity" mindar-image-target="targetIndex: 0">
-        <!-- ★2728×512（8コマ＝1コマ341×512、比率1:1.5）に合わせたサイズ設定 -->
+        <!-- ★①サイズを拡大(width="1.8" height="2.7")・位置を微調整して後ろの絵をしっかり覆う -->
+        <!-- ★②動きの速さを fps: 5 にしてゆっくりに調整 -->
         <a-plane
-          position="0 0.05 0"
-          width="1.5"
-          height="2.25"
+          position="-0.03 -0.02 0"
+          width="1.8"
+          height="2.7"
           rotation="0 0 0"
           material="src: url(./sprite.png); transparent: true; alphaTest: 0.1; shader: flat;"
-          sprite-sheet="frames: 8; fps: 8;"
+          sprite-sheet="frames: 8; fps: 5;"
         ></a-plane>
       </a-entity>
     </a-scene>
