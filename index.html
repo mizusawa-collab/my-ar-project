@@ -5,8 +5,7 @@
     <title>WebAR</title>
     <script src="https://aframe.io/releases/1.3.0/aframe.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
-    <!-- GIFを1コマずつ正確に分解するライブラリ（残像防止用） -->
-    <script src="https://cdn.jsdelivr.net/npm/omggif@1.0.10/omggif.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/mayognaise/aframe-gif-shader@master/dist/aframe-gif-shader.min.js"></script>
     <style>
       #start-overlay {
         position: fixed;
@@ -42,22 +41,20 @@
       device-orientation-permission-ui="enabled: false"
     >
       <a-assets>
+        <img id="ar-gif" src="./animation.gif" />
         <audio id="ar-audio" src="./music.m4a" preload="auto" loop="true"></audio>
-        <!-- 残像を完全に消去しながら描画する専用キャンバス -->
-        <canvas id="gif-canvas"></canvas>
       </a-assets>
 
       <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
       <a-entity id="target-entity" mindar-image-target="targetIndex: 0">
-        <!-- ★サイズ調整：後ろのキャラクターと重なるように拡大（微調整はここの数字を変更） -->
         <a-plane
           id="gif-plane"
           position="0 0 0"
           width="1.35"
           height="1.95"
           rotation="0 0 0"
-          material="src: #gif-canvas; transparent: true; alphaTest: 0.1; shader: flat;"
+          material="shader: gif; src: #ar-gif; transparent: true; alphaTest: 0.1;"
         ></a-plane>
       </a-entity>
     </a-scene>
@@ -67,52 +64,21 @@
       const startOverlay = document.getElementById("start-overlay");
       const targetEntity = document.getElementById("target-entity");
       const arAudio = document.getElementById("ar-audio");
-      const canvas = document.getElementById("gif-canvas");
-      const ctx = canvas.getContext("2d");
+      const gifPlane = document.getElementById("gif-plane");
 
-      // ★残像をゼロにするGIF再生エンジン
-      async function setupCleanGif(url) {
-        const response = await fetch(url);
-        const buffer = await response.arrayBuffer();
-        const reader = new GifReader(new Uint8Array(buffer));
-
-        canvas.width = reader.width;
-        canvas.height = reader.height;
-
-        const frames = [];
-        for (let i = 0; i < reader.numFrames(); i++) {
-          const info = reader.frameInfo(i);
-          const pixels = new Uint8ClampedArray(reader.width * reader.height * 4);
-          reader.decodeAndBlitRGBA(i, pixels);
-          frames.push({
-            imageData: new ImageData(pixels, reader.width, reader.height),
-            delay: (info.delay || 10) * 10 // ミリ秒に変換
-          });
+      // ★残像防止：GIFシェーダーが次のコマを描く前にキャンバスを透明にリセットする
+      gifPlane.addEventListener("materialtextureloaded", () => {
+        const shader = gifPlane.components.material.shader;
+        if (shader && shader.__draw) {
+          const originalDraw = shader.__draw.bind(shader);
+          shader.__draw = function () {
+            if (this.__ctx && this.__cnv) {
+              this.__ctx.clearRect(0, 0, this.__cnv.width, this.__cnv.height);
+            }
+            originalDraw();
+          };
         }
-
-        let currentFrame = 0;
-        function renderNextFrame() {
-          // 前のコマを完全に消去（これで残像が100%消えます）
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          ctx.putImageData(frames[currentFrame].imageData, 0, 0);
-
-          // 3D空間のテクスチャを更新
-          const planeEl = document.getElementById("gif-plane");
-          if (planeEl && planeEl.getObject3D("mesh")) {
-            const map = planeEl.getObject3D("mesh").material.map;
-            if (map) map.needsUpdate = true;
-          }
-
-          const delay = frames[currentFrame].delay;
-          currentFrame = (currentFrame + 1) % frames.length;
-          setTimeout(renderNextFrame, delay);
-        }
-
-        renderNextFrame();
-      }
-
-      // GIFの読み込み開始
-      setupCleanGif("./animation.gif");
+      });
 
       startButton.addEventListener("click", () => {
         startOverlay.style.display = "none";
