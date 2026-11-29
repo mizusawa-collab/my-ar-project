@@ -6,6 +6,22 @@
     <script src="https://aframe.io/releases/1.3.0/aframe.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
     <script src="https://cdn.jsdelivr.net/gh/mayognaise/aframe-gif-shader@master/dist/aframe-gif-shader.min.js"></script>
+    <script>
+      // ★残像を100%消去する専用コンポーネント
+      // 毎フレームの描画直前に、GIFシェーダー内部のキャンバスを強制的に透明クリアします
+      AFRAME.registerComponent("clear-gif-ghost", {
+        tick: function () {
+          const mesh = this.el.getObject3D("mesh");
+          if (mesh && mesh.material && mesh.material.map && mesh.material.map.image) {
+            const cnv = mesh.material.map.image;
+            if (cnv && cnv.getContext) {
+              const ctx = cnv.getContext("2d");
+              ctx.clearRect(0, 0, cnv.width, cnv.height);
+            }
+          }
+        }
+      });
+    </script>
     <style>
       #start-overlay {
         position: fixed;
@@ -48,11 +64,14 @@
       <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
       <a-entity id="target-entity" mindar-image-target="targetIndex: 0">
+        <!-- ★ clear-gif-ghost を追加して毎フレーム残像をリセット -->
+        <!-- ★ サイズを後ろの絵に合わせて微調整（width="1.5" height="2.15"） -->
         <a-plane
           id="gif-plane"
-          position="0 0 0"
-          width="1.35"
-          height="1.95"
+          clear-gif-ghost
+          position="0 0.05 0"
+          width="1.5"
+          height="2.15"
           rotation="0 0 0"
           material="shader: gif; src: #ar-gif; transparent: true; alphaTest: 0.1;"
         ></a-plane>
@@ -64,21 +83,6 @@
       const startOverlay = document.getElementById("start-overlay");
       const targetEntity = document.getElementById("target-entity");
       const arAudio = document.getElementById("ar-audio");
-      const gifPlane = document.getElementById("gif-plane");
-
-      // ★残像防止：GIFシェーダーが次のコマを描く前にキャンバスを透明にリセットする
-      gifPlane.addEventListener("materialtextureloaded", () => {
-        const shader = gifPlane.components.material.shader;
-        if (shader && shader.__draw) {
-          const originalDraw = shader.__draw.bind(shader);
-          shader.__draw = function () {
-            if (this.__ctx && this.__cnv) {
-              this.__ctx.clearRect(0, 0, this.__cnv.width, this.__cnv.height);
-            }
-            originalDraw();
-          };
-        }
-      });
 
       startButton.addEventListener("click", () => {
         startOverlay.style.display = "none";
