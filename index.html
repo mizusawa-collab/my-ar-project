@@ -5,19 +5,32 @@
     <title>WebAR</title>
     <script src="https://aframe.io/releases/1.3.0/aframe.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/mayognaise/aframe-gif-shader@master/dist/aframe-gif-shader.min.js"></script>
     <script>
-      // ★残像を100%消去する専用コンポーネント
-      // 毎フレームの描画直前に、GIFシェーダー内部のキャンバスを強制的に透明クリアします
-      AFRAME.registerComponent("clear-gif-ghost", {
-        tick: function () {
+      // ★スプライトシート（横並び透過PNG）をパラパラ漫画のように再生するプログラム
+      // 通常のPNG画像として扱うため、残像は100%発生しません
+      AFRAME.registerComponent("sprite-sheet", {
+        schema: {
+          frames: { type: "number", default: 8 }, // コマ数
+          fps: { type: "number", default: 8 }     // 1秒間のコマ数（速さ調整）
+        },
+        init: function () {
+          this.currentFrame = 0;
+          this.timer = 0;
+        },
+        tick: function (time, timeDelta) {
           const mesh = this.el.getObject3D("mesh");
-          if (mesh && mesh.material && mesh.material.map && mesh.material.map.image) {
-            const cnv = mesh.material.map.image;
-            if (cnv && cnv.getContext) {
-              const ctx = cnv.getContext("2d");
-              ctx.clearRect(0, 0, cnv.width, cnv.height);
-            }
+          if (!mesh || !mesh.material || !mesh.material.map) return;
+
+          const map = mesh.material.map;
+          // 画像を横のコマ数で分割して1コマ分だけ表示
+          map.repeat.set(1 / this.data.frames, 1);
+
+          this.timer += timeDelta;
+          const interval = 1000 / this.data.fps;
+          if (this.timer >= interval) {
+            this.timer = 0;
+            this.currentFrame = (this.currentFrame + 1) % this.data.frames;
+            map.offset.x = this.currentFrame / this.data.frames;
           }
         }
       });
@@ -57,23 +70,23 @@
       device-orientation-permission-ui="enabled: false"
     >
       <a-assets>
-        <img id="ar-gif" src="./animation.gif" />
+        <!-- ★変更：横並び透過PNG（sprite.png）を読み込む -->
+        <img id="ar-sprite" src="./sprite.png" />
         <audio id="ar-audio" src="./music.m4a" preload="auto" loop="true"></audio>
       </a-assets>
 
       <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
       <a-entity id="target-entity" mindar-image-target="targetIndex: 0">
-        <!-- ★ clear-gif-ghost を追加して毎フレーム残像をリセット -->
-        <!-- ★ サイズを後ろの絵に合わせて微調整（width="1.5" height="2.15"） -->
+        <!-- ★下の frames: 12 を実際のコマ数に書き換えてください -->
+        <!-- ★速さを変えたい場合は fps: 12 の数字を変更（大きくすると速くなる） -->
         <a-plane
-          id="gif-plane"
-          clear-gif-ghost
           position="0 0.05 0"
           width="1.5"
           height="2.15"
           rotation="0 0 0"
-          material="shader: gif; src: #ar-gif; transparent: true; alphaTest: 0.1;"
+          material="src: #ar-sprite; transparent: true; alphaTest: 0.1; shader: flat;"
+          sprite-sheet="frames: 8; fps: 8;"
         ></a-plane>
       </a-entity>
     </a-scene>
