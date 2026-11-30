@@ -75,11 +75,8 @@
       device-orientation-permission-ui="enabled: false"
     >
       <a-assets>
-        <!-- 目印0用：音楽 -->
         <audio id="ar-audio" src="./music.m4a" preload="auto" loop="true"></audio>
-        <!-- 目印1用：生徒の動画1（mutedを外すと動画の音声も流れます） -->
         <video id="ar-video1" src="./video1.mp4" preload="auto" loop="true" playsinline webkit-playsinline></video>
-        <!-- 目印2用：生徒の動画2 -->
         <video id="ar-video2" src="./video2.mp4" preload="auto" loop="true" playsinline webkit-playsinline></video>
       </a-assets>
 
@@ -97,24 +94,24 @@
         ></a-plane>
       </a-entity>
 
-      <!-- 【目印 1】生徒の動画1（横長16:9動画の場合は width="1.6" height="0.9" 等に調整） -->
+      <!-- 【目印 1】生徒の動画1（縦長 9:16 ＝ width="1" height="1.78"） -->
       <a-entity id="target-1" mindar-image-target="targetIndex: 1">
         <a-video
           src="#ar-video1"
           position="0 0 0"
-          width="1.6"
-          height="0.9"
+          width="1"
+          height="1.78"
           rotation="0 0 0"
         ></a-video>
       </a-entity>
 
-      <!-- 【目印 2】生徒の動画2 -->
+      <!-- 【目印 2】生徒の動画2（縦長 9:16 ＝ width="1" height="1.78"） -->
       <a-entity id="target-2" mindar-image-target="targetIndex: 2">
         <a-video
           src="#ar-video2"
           position="0 0 0"
-          width="1.6"
-          height="0.9"
+          width="1"
+          height="1.78"
           rotation="0 0 0"
         ></a-video>
       </a-entity>
@@ -132,7 +129,6 @@
       const arVideo1 = document.getElementById("ar-video1");
       const arVideo2 = document.getElementById("ar-video2");
 
-      // 最初のタップで3つすべての音声・動画の再生許可をスマホから取得
       startButton.addEventListener("click", () => {
         startOverlay.style.display = "none";
         [arAudio, arVideo1, arVideo2].forEach((media) => {
@@ -141,15 +137,12 @@
         });
       });
 
-      // 目印0の制御
       target0.addEventListener("targetFound", () => arAudio.play());
       target0.addEventListener("targetLost", () => arAudio.pause());
 
-      // 目印1の制御
       target1.addEventListener("targetFound", () => arVideo1.play());
       target1.addEventListener("targetLost", () => arVideo1.pause());
 
-      // 目印2の制御
       target2.addEventListener("targetFound", () => arVideo2.play());
       target2.addEventListener("targetLost", () => arVideo2.pause());
     </script>
