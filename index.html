@@ -2,43 +2,14 @@
 <html>
   <head>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>卒業発表会 WebAR</title>
+    <title>郡山女子大学附属高等学校AR体験</title>
     <script src="https://aframe.io/releases/1.3.0/aframe.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
-    <script>
-      AFRAME.registerComponent("sprite-sheet", {
-        schema: {
-          frames: { type: "number", default: 8 },
-          fps: { type: "number", default: 3 }
-        },
-        init: function () {
-          this.currentFrame = 0;
-          this.timer = 0;
-        },
-        tick: function (time, timeDelta) {
-          const mesh = this.el.getObject3D("mesh");
-          if (!mesh || !mesh.material || !mesh.material.map) return;
-
-          const map = mesh.material.map;
-          if (!map.image || map.image.width === 0) return;
-
-          map.repeat.set(1 / this.data.frames, 1);
-
-          this.timer += timeDelta;
-          const interval = 1000 / this.data.fps;
-          if (this.timer >= interval) {
-            this.timer = 0;
-            this.currentFrame = (this.currentFrame + 1) % this.data.frames;
-            map.offset.x = this.currentFrame / this.data.frames;
-          }
-        }
-      });
-    </script>
     <style>
       #start-overlay {
         position: fixed;
         top: 0; left: 0; width: 100%; height: 100%;
-        background: rgba(0, 0, 0, 0.8);
+        background: rgba(0, 0, 0, 0.85);
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -47,10 +18,21 @@
         color: white;
         text-align: center;
         padding: 20px;
+        box-sizing: border-box;
+      }
+      #start-overlay h1 {
+        font-size: 20px;
+        margin-bottom: 12px;
+        line-height: 1.4;
+      }
+      #start-overlay p {
+        font-size: 15px;
+        margin: 0;
+        line-height: 1.5;
       }
       #start-button {
-        margin-top: 20px;
-        padding: 15px 30px;
+        margin-top: 24px;
+        padding: 15px 32px;
         font-size: 18px;
         font-weight: bold;
         color: white;
@@ -63,7 +45,8 @@
   </head>
   <body>
     <div id="start-overlay">
-      <p>教室内の3つの目印を探してカメラを向けてね！</p>
+      <h1>郡山女子大学附属高等学校AR体験</h1>
+      <p>7つの目印を探してカメラを向けてね！</p>
       <button id="start-button">タップしてARを開始</button>
     </div>
 
@@ -75,27 +58,13 @@
       device-orientation-permission-ui="enabled: false"
     >
       <a-assets>
-        <audio id="ar-audio" src="./music.m4a" preload="auto" loop="true"></audio>
         <video id="ar-video1" src="./video1.mp4" preload="auto" loop="true" playsinline webkit-playsinline></video>
-        <video id="ar-video2" src="./video2.mp4" preload="auto" loop="true" playsinline webkit-playsinline></video>
       </a-assets>
 
       <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
-      <!-- 【目印 0】キャラクターアニメーション ＋ 音楽 -->
+      <!-- 【目印 0】MP4動画（縦長 9:16 の1.1倍サイズ） -->
       <a-entity id="target-0" mindar-image-target="targetIndex: 0">
-        <a-plane
-          position="-0.03 -0.02 0"
-          width="2.0"
-          height="3.0"
-          rotation="0 0 0"
-          material="src: url(./sprite.png); transparent: true; alphaTest: 0.1; shader: flat;"
-          sprite-sheet="frames: 8; fps: 3;"
-        ></a-plane>
-      </a-entity>
-
-      <!-- 【目印 1】生徒の動画1（縦長 9:16 のまま1.1倍に拡大：width="1.1" height="1.96"） -->
-      <a-entity id="target-1" mindar-image-target="targetIndex: 1">
         <a-video
           src="#ar-video1"
           position="0 0 0"
@@ -105,46 +74,88 @@
         ></a-video>
       </a-entity>
 
-      <!-- 【目印 2】生徒の動画2（縦長 9:16 のまま1.1倍に拡大：width="1.1" height="1.96"） -->
-      <a-entity id="target-2" mindar-image-target="targetIndex: 2">
-        <a-video
-          src="#ar-video2"
+      <!-- 【目印 1】画像 1（透過PNG） -->
+      <a-entity id="target-1" mindar-image-target="targetIndex: 1">
+        <a-plane
           position="0 0 0"
-          width="1.1"
-          height="1.96"
+          width="1.2"
+          height="1.8"
           rotation="0 0 0"
-        ></a-video>
+          material="src: url(./uniform1.png); transparent: true; alphaTest: 0.1; shader: flat;"
+        ></a-plane>
+      </a-entity>
+
+      <!-- 【目印 2】画像 2（透過PNG） -->
+      <a-entity id="target-2" mindar-image-target="targetIndex: 2">
+        <a-plane
+          position="0 0 0"
+          width="1.2"
+          height="1.8"
+          rotation="0 0 0"
+          material="src: url(./uniform2.png); transparent: true; alphaTest: 0.1; shader: flat;"
+        ></a-plane>
+      </a-entity>
+
+      <!-- 【目印 3】画像 3（透過PNG） -->
+      <a-entity id="target-3" mindar-image-target="targetIndex: 3">
+        <a-plane
+          position="0 0 0"
+          width="1.2"
+          height="1.8"
+          rotation="0 0 0"
+          material="src: url(./uniform3.png); transparent: true; alphaTest: 0.1; shader: flat;"
+        ></a-plane>
+      </a-entity>
+
+      <!-- 【目印 4】画像 4（透過PNG） -->
+      <a-entity id="target-4" mindar-image-target="targetIndex: 4">
+        <a-plane
+          position="0 0 0"
+          width="1.2"
+          height="1.8"
+          rotation="0 0 0"
+          material="src: url(./uniform4.png); transparent: true; alphaTest: 0.1; shader: flat;"
+        ></a-plane>
+      </a-entity>
+
+      <!-- 【目印 5】画像 5（透過PNG） -->
+      <a-entity id="target-5" mindar-image-target="targetIndex: 5">
+        <a-plane
+          position="0 0 0"
+          width="1.2"
+          height="1.8"
+          rotation="0 0 0"
+          material="src: url(./uniform5.png); transparent: true; alphaTest: 0.1; shader: flat;"
+        ></a-plane>
+      </a-entity>
+
+      <!-- 【目印 6】画像 6（透過PNG） -->
+      <a-entity id="target-6" mindar-image-target="targetIndex: 6">
+        <a-plane
+          position="0 0 0"
+          width="1.2"
+          height="1.8"
+          rotation="0 0 0"
+          material="src: url(./uniform6.png); transparent: true; alphaTest: 0.1; shader: flat;"
+        ></a-plane>
       </a-entity>
     </a-scene>
 
     <script>
       const startButton = document.getElementById("start-button");
       const startOverlay = document.getElementById("start-overlay");
-
       const target0 = document.getElementById("target-0");
-      const target1 = document.getElementById("target-1");
-      const target2 = document.getElementById("target-2");
-
-      const arAudio = document.getElementById("ar-audio");
       const arVideo1 = document.getElementById("ar-video1");
-      const arVideo2 = document.getElementById("ar-video2");
 
       startButton.addEventListener("click", () => {
         startOverlay.style.display = "none";
-        [arAudio, arVideo1, arVideo2].forEach((media) => {
-          media.play();
-          media.pause();
-        });
+        arVideo1.play();
+        arVideo1.pause();
       });
 
-      target0.addEventListener("targetFound", () => arAudio.play());
-      target0.addEventListener("targetLost", () => arAudio.pause());
-
-      target1.addEventListener("targetFound", () => arVideo1.play());
-      target1.addEventListener("targetLost", () => arVideo1.pause());
-
-      target2.addEventListener("targetFound", () => arVideo2.play());
-      target2.addEventListener("targetLost", () => arVideo2.pause());
+      // 目印0（MP4動画）の再生・一時停止制御
+      target0.addEventListener("targetFound", () => arVideo1.play());
+      target0.addEventListener("targetLost", () => arVideo1.pause());
     </script>
   </body>
 </html>
